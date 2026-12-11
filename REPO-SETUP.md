@@ -15,7 +15,7 @@ an existing DevilEars repo. The `repo-defaults` skill has the same steps.
 2. Confirm `.github/dependabot.yml` is on the default branch.
 3. Keep the MIT license unless the user picked a different one. Copyright
    holder: De Villiers Neethling.
-4. Pin Node in `.nvmrc` (default 24). CI must use `node-version-file: .nvmrc`.
+4. Pin Node in `.nvmrc` to the latest LTS (26 now). CI must use `node-version-file: .nvmrc`.
    Leave a repo on another version if the user chose it (for example Guitar
    Tabs on 26).
 5. If there is a lockfile outside npm workspaces, add a Dependabot npm entry
