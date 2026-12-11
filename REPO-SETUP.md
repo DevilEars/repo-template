@@ -22,13 +22,17 @@ an existing DevilEars repo. The `repo-defaults` skill has the same steps.
    and a second audit job (or a second `npm-audit.yml` call) for that directory.
 6. Workflows:
    - This template is **private**. Public repos cannot call its reusable
-     workflows. Copy `.github/workflows/ci.yml` and
-     `.github/workflows/gitleaks.yml` into the new repo.
+     workflows. Copy `.github/workflows/ci.yml`,
+     `.github/workflows/gitleaks.yml` and
+     `.github/workflows/no-attribution.yml` into the new repo.
    - Private DevilEars repos may copy the same files, or call
      `DevilEars/repo-template/.github/workflows/npm-audit.yml@v1` and
      `node-ci.yml@v1` if Actions access on this template allows it.
 7. Default branch may be `main` or `master`; both are in the workflow triggers.
-8. After the first green CI run, require the `audit` and `ci` checks on the
-   default branch, and require a pull request (0 approving reviews is fine).
+8. After the first green CI run, require the `audit`, `ci` and
+   `no-attribution` checks on the default branch, and require a pull request (0 approving reviews is fine).
    If the plan refuses branch protection or rulesets, report the exact API
    error and do not fake it.
+9. Copy `AGENTS.md` and `CLAUDE.md` into the repo. If the repo already has an
+   `AGENTS.md` or `CLAUDE.md`, merge its rules into the "Repo-specific rules"
+   section of `AGENTS.md` and make `CLAUDE.md` the single line `@AGENTS.md`.
