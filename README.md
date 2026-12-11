@@ -22,6 +22,12 @@ npm test
 MIT, copyright De Villiers Neethling. Keep this licence on repos created
 from the template unless you choose a different one.
 
+## Agent rules
+
+`AGENTS.md` holds the coding standards every AI coding agent follows in repos
+made from this template; `CLAUDE.md` only points Claude Code at it. Put
+repo-specific rules at the end of `AGENTS.md`, not in a second file.
+
 ## CI
 
 Pushes to the default branch and pull requests run:
@@ -29,18 +35,21 @@ Pushes to the default branch and pull requests run:
 - `audit` — `npm audit --audit-level=high` (devDependencies included)
 - `ci` — typecheck and tests
 - `gitleaks` — secret scan that does not need GitHub Advanced Security
+- `no-attribution` — fails when a new commit message or the pull request
+  description carries AI attribution (see `AGENTS.md`)
 
 High or critical advisories fail the build. Do not use `npm audit fix --force`.
 Upgrade the offending package on its own branch and review breaking changes.
 
 This repository is private, so **public repos cannot call its reusable
-workflows**. Copy `.github/workflows/ci.yml` and
-`.github/workflows/gitleaks.yml` into those repos. Private DevilEars repos
+workflows**. Copy `.github/workflows/ci.yml`,
+`.github/workflows/gitleaks.yml` and `.github/workflows/no-attribution.yml`
+into those repos. Private DevilEars repos
 may copy the same files, or call `npm-audit.yml` and `node-ci.yml` at tag
 `v1` if Actions access on this repo allows it.
 
 Existing repos should receive the workflows and missing files in a PR, not
 be recreated from this template.
 
-After CI is green, the default branch should require the `audit` and `ci`
-checks and require changes to go through a pull request.
+After CI is green, the default branch should require the `audit`, `ci` and
+`no-attribution` checks and require changes to go through a pull request.
