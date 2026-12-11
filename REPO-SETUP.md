@@ -24,7 +24,9 @@ an existing DevilEars repo. The `repo-defaults` skill has the same steps.
    - This template is **private**. Public repos cannot call its reusable
      workflows. Copy `.github/workflows/ci.yml`,
      `.github/workflows/gitleaks.yml` and
-     `.github/workflows/no-attribution.yml` into the new repo.
+     `.github/workflows/no-attribution.yml` into the new repo, with
+     `.githooks/commit-msg`. Run `git config core.hooksPath .githooks` once in
+     every clone.
    - Private DevilEars repos may copy the same files, or call
      `DevilEars/repo-template/.github/workflows/npm-audit.yml@v1` and
      `node-ci.yml@v1` if Actions access on this template allows it.

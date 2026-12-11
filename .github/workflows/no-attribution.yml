@@ -1,6 +1,9 @@
-# Fails when a new commit message, or the pull request description, carries AI
-# attribution (see AGENTS.md). Only new commits are checked, so existing history
-# never blocks a build. Self-contained: copy this file into other repos.
+# Removes AI attribution footers from the pull request description (some agents' GitHub
+# connections append one whatever the agent writes), then fails when a new commit
+# message, or the description, still carries AI attribution (see AGENTS.md). Only new
+# commits are checked, so existing history never blocks a build.
+# Self-contained: copy this file into other repos. Keep PATTERN in step with
+# .githooks/commit-msg.
 name: no-attribution
 on:
   push:
@@ -15,23 +18,48 @@ jobs:
   no-attribution:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: { contents: read }
+    permissions:
+      contents: read
+      pull-requests: write # to remove attribution footers from descriptions
+    env:
+      PATTERN: co-authored-by:.*(claude|anthropic|copilot|chatgpt|openai|codex|gemini|cursor)|claude-session|claude\.ai/code|generated (with|by) \[?(claude|copilot|chatgpt|codex|gemini|cursor)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Remove AI attribution from the pull request description
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq '.body // ""' > "$RUNNER_TEMP/body.md"
+          python3 - "$RUNNER_TEMP/body.md" "$RUNNER_TEMP/clean.md" <<'PY'
+          import os, re, sys
+          pattern = re.compile(os.environ["PATTERN"], re.IGNORECASE)
+          lines = [l for l in open(sys.argv[1], encoding="utf-8").read().splitlines() if not pattern.search(l)]
+          while lines and lines[-1].strip() in ("", "---"):  # rule and blank lines left by a footer
+              lines.pop()
+          open(sys.argv[2], "w", encoding="utf-8").write("\n".join(lines) + ("\n" if lines else ""))
+          PY
+          if [ "$(cat "$RUNNER_TEMP/body.md")" != "$(cat "$RUNNER_TEMP/clean.md")" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR}" -F "body=@$RUNNER_TEMP/clean.md" --silent
+            echo "Removed AI attribution from the description of #${PR}."
+          fi
       - name: Check commit messages and pull request description
         env:
           EVENT: ${{ github.event_name }}
-          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
           PUSH_AFTER: ${{ github.sha }}
         run: |
           set -euo pipefail
-          pattern='co-authored-by:.*(claude|anthropic|copilot|chatgpt|openai|codex|gemini|cursor)|claude-session|claude\.ai/code|generated (with|by) \[?(claude|copilot|chatgpt|codex|gemini|cursor)'
+          pattern="$PATTERN"
           if [ "$EVENT" = "pull_request" ]; then
             range=("$PR_BASE..$PR_HEAD")
           elif [ -z "${PUSH_BEFORE//0/}" ] || ! git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
@@ -46,7 +74,7 @@ jobs:
               fail=1
             fi
           done
-          if [ "$EVENT" = "pull_request" ] && printf '%s' "$PR_BODY" | grep -Eiq "$pattern"; then
+          if [ "$EVENT" = "pull_request" ] && gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq '.body // ""' | grep -Eiq "$pattern"; then
             echo "::error::The pull request description has AI attribution (see AGENTS.md)"
             fail=1
           fi
