@@ -36,3 +36,6 @@ an existing DevilEars repo. The `repo-defaults` skill has the same steps.
 9. Copy `AGENTS.md` and `CLAUDE.md` into the repo. If the repo already has an
    `AGENTS.md` or `CLAUDE.md`, merge its rules into the "Repo-specific rules"
    section of `AGENTS.md` and make `CLAUDE.md` the single line `@AGENTS.md`.
+   Copy `.claude/settings.json`, or merge its `attribution` block into the
+   repo's existing one, so Claude Code adds no attribution to commits or pull
+   requests.
