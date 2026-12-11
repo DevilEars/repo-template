@@ -23,6 +23,9 @@ working in a DevilEars repo created from this template. Repo-specific rules go a
 ## Code standards
 
 - Node version from `.nvmrc`; TypeScript in strict mode.
+- Runtimes and toolchains (Node, Java and others) use the latest LTS release, never a
+  "Current" or non-LTS one. Look the version up before choosing it, never from memory,
+  and move each repo up on its own branch when a new LTS comes out.
 - `npm run typecheck` and `npm test` pass before a pull request is opened.
 - `npm audit --audit-level=high` passes. Never run `npm audit fix --force`; upgrade
   the offending package on its own branch.

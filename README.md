@@ -5,8 +5,8 @@ GitHub template, then rename the package and replace `src/`.
 
 ## Requirements
 
-Node 24 (see `.nvmrc`). `engines` allows Node `>=24`. New repos stay on 24
-unless you pick another version.
+Node 26, the latest LTS (see `.nvmrc`). `engines` allows Node `>=26`. Repos move to
+each new LTS when it comes out (see `AGENTS.md`).
 
 ## Setup
 
