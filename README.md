@@ -15,7 +15,14 @@ cp .env.example .env   # if the app needs env
 npm ci
 npm run typecheck
 npm test
+git config core.hooksPath .githooks   # strips AI attribution lines from commits
 ```
+
+## Commit messages
+
+No AI attribution in commits or pull requests: no "Co-Authored-By: Claude",
+no "Claude-Session:" links, no "Generated with Claude Code". `CLAUDE.md` states
+the rule for assistants and `.githooks/commit-msg` removes any such line.
 
 ## Licence
 

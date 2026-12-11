@@ -28,7 +28,11 @@ an existing DevilEars repo. The `repo-defaults` skill has the same steps.
      `DevilEars/repo-template/.github/workflows/npm-audit.yml@v1` and
      `node-ci.yml@v1` if Actions access on this template allows it.
 7. Default branch may be `main` or `master`; both are in the workflow triggers.
-8. After the first green CI run, require the `audit` and `ci` checks on the
+8. In every clone (yours and any AI assistant's), enable the commit hook once:
+   `git config core.hooksPath .githooks`. It strips AI attribution lines
+   (Co-Authored-By: Claude, Claude-Session links, "Generated with Claude Code")
+   from commit messages; `CLAUDE.md` tells assistants not to add them at all.
+9. After the first green CI run, require the `audit` and `ci` checks on the
    default branch, and require a pull request (0 approving reviews is fine).
    If the plan refuses branch protection or rulesets, report the exact API
    error and do not fake it.
