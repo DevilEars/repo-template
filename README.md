@@ -28,9 +28,10 @@ from the template unless you choose a different one.
 made from this template; `CLAUDE.md` only points Claude Code at it. Put
 repo-specific rules at the end of `AGENTS.md`, not in a second file.
 
-Enable the commit hook once in every clone, yours and any agent's:
-`git config core.hooksPath .githooks`. It removes AI attribution lines from
-commit messages before the commit is made.
+Enable the hooks once in every clone, yours and any agent's:
+`git config core.hooksPath .githooks`. `commit-msg` removes AI attribution lines
+from commit messages; `pre-commit` refuses a commit whose author or committer is
+an AI tool. Agents must also set the owner's `user.name` and `user.email`.
 
 ## CI
 
@@ -40,8 +41,9 @@ Pushes to the default branch and pull requests run:
 - `ci` — typecheck and tests
 - `gitleaks` — secret scan that does not need GitHub Advanced Security
 - `no-attribution` — removes AI attribution footers from the pull request
-  description, then fails if a new commit message or the description still
-  carries AI attribution (see `AGENTS.md`)
+  description and warns when it does, then fails if a new commit message carries
+  AI attribution, a new commit's author or committer is an AI tool, or the
+  description could not be cleaned (see `AGENTS.md`)
 
 High or critical advisories fail the build. Do not use `npm audit fix --force`.
 Upgrade the offending package on its own branch and review breaking changes.
@@ -49,7 +51,7 @@ Upgrade the offending package on its own branch and review breaking changes.
 This repository is private, so **public repos cannot call its reusable
 workflows**. Copy `.github/workflows/ci.yml`,
 `.github/workflows/gitleaks.yml` and `.github/workflows/no-attribution.yml`
-(with `.githooks/commit-msg`) into those repos. Private DevilEars repos
+(with `.githooks/commit-msg` and `.githooks/pre-commit`) into those repos. Private DevilEars repos
 may copy the same files, or call `npm-audit.yml` and `node-ci.yml` at tag
 `v1` if Actions access on this repo allows it.
 

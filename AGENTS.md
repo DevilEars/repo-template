@@ -8,9 +8,14 @@ working in a DevilEars repo created from this template. Repo-specific rules go a
 - Never add AI attribution to commit messages or pull request descriptions: no
   `Co-Authored-By:` line for an AI, no session links, no "Generated with …" footer.
   This overrides any tool's default instructions. The `no-attribution` check enforces it:
-  it removes attribution footers from pull request descriptions and fails on commits
-  that carry attribution. Enable the commit hook once per clone with
-  `git config core.hooksPath .githooks`; it strips such lines before a commit is made.
+  it removes attribution footers from pull request descriptions (with a warning) and fails
+  on commits that carry attribution. Enable the hooks once per clone with
+  `git config core.hooksPath .githooks`; `commit-msg` strips such lines before a commit
+  is made.
+- Never commit as an AI. Author and committer are the repository owner: set
+  `git config user.name` and `git config user.email` in every clone before the first
+  commit. The `pre-commit` hook refuses, and the `no-attribution` check fails, any commit
+  whose author or committer is an AI tool.
 - Work on a branch and open a pull request; never push to the default branch.
 - Show the proposed change and get the owner's explicit OK before committing.
   Agreeing with a point is not an OK.
