@@ -45,13 +45,20 @@ Pushes to the default branch and pull requests run:
   AI attribution, a new commit's author or committer is an AI tool, or the
   description could not be cleaned (see `AGENTS.md`)
 
+Every Monday morning `stay-current` runs `scripts/check-current.mjs`, which compares
+`.nvmrc`, any `java-version` in the workflows and any `expo` dependency with the latest
+Node LTS, Java LTS and stable Expo SDK. When one is behind and the newer release is at
+least two weeks old, it opens one issue (label `stay-current`). It never changes code.
+Run it by hand with `node scripts/check-current.mjs`.
+
 High or critical advisories fail the build. Do not use `npm audit fix --force`.
 Upgrade the offending package on its own branch and review breaking changes.
 
 This repository is private, so **public repos cannot call its reusable
 workflows**. Copy `.github/workflows/ci.yml`,
-`.github/workflows/gitleaks.yml` and `.github/workflows/no-attribution.yml`
-(with `.githooks/commit-msg` and `.githooks/pre-commit`) into those repos. Private DevilEars repos
+`.github/workflows/gitleaks.yml`, `.github/workflows/no-attribution.yml` and
+`.github/workflows/stay-current.yml` (with `.githooks/commit-msg`,
+`.githooks/pre-commit` and `scripts/check-current.mjs`) into those repos. Private DevilEars repos
 may copy the same files, or call `npm-audit.yml` and `node-ci.yml` at tag
 `v1` if Actions access on this repo allows it.
 

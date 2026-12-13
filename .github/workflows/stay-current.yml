@@ -1,0 +1,50 @@
+# Weekly check that this repo is on the latest LTS or stable release of what it runs on
+# (Node, Java, Expo; see scripts/check-current.mjs and the Code standards in AGENTS.md).
+# When something is behind and the newer release is at least two weeks old, it opens one
+# issue for it (never a duplicate). It never changes code: upgrades go on their own branch.
+# Pull requests that change the check only print what it finds.
+# Self-contained: copy this file and scripts/check-current.mjs into other repos.
+name: stay-current
+on:
+  schedule:
+    - cron: "43 5 * * 1" # Mondays 07:43 in South Africa
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/stay-current.yml", "scripts/check-current.mjs"]
+permissions: { contents: read }
+concurrency:
+  group: stay-current-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # to open an issue when something is behind
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .nvmrc }
+      - name: Check versions
+        run: node scripts/check-current.mjs
+      - name: Open an issue for each release we are behind on
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/check-current.mjs --json > "$RUNNER_TEMP/due.json"
+          gh label create stay-current --color 0e8a16 --description "A newer LTS or stable release is out" 2>/dev/null || true
+          jq -c '.[]' "$RUNNER_TEMP/due.json" | while read -r f; do
+            title=$(jq -r .title <<<"$f")
+            if gh issue list --state open --label stay-current --limit 100 --json title --jq '.[].title' | grep -Fxq "$title"; then
+              echo "Already open: $title"
+              continue
+            fi
+            body="$(jq -r '"\(.name) \(.latest) has been out since \(.since // "a while" | tostring | .[0:10]); this repo is on \(.current)."' <<<"$f")
+
+          Move up on its own branch, as the Code standards in \`AGENTS.md\` say. Opened by the \`stay-current\` workflow (\`scripts/check-current.mjs\`)."
+            gh issue create --title "$title" --label stay-current --body "$body"
+          done
