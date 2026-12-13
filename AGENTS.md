@@ -17,8 +17,10 @@ working in a DevilEars repo created from this template. Repo-specific rules go a
   commit. The `pre-commit` hook refuses, and the `no-attribution` check fails, any commit
   whose author or committer is an AI tool.
 - Work on a branch and open a pull request; never push to the default branch.
-- Show the proposed change and get the owner's explicit OK before committing.
-  Agreeing with a point is not an OK.
+- Before committing, summarise the proposed change and get the owner's explicit OK:
+  `git diff --stat`, a few lines per file, and the commit message. Never paste full
+  diffs into the conversation; the owner reviews them in the editor or on GitHub.
+  Show a specific hunk only when asked. Agreeing with a point is not an OK.
 
 ## Code standards
 
