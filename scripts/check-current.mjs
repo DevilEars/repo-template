@@ -3,7 +3,8 @@
 // Each check runs only if the repo uses that thing:
 //   Node  .nvmrc                         against the newest Node LTS (nodejs.org)
 //   Java  java-version: in a workflow    against the newest Java LTS (Adoptium)
-//   Expo  "expo" in package.json         against npm's `latest` tag (stable releases only)
+//   Expo  "expo" in package.json         against npm's `latest` tag (stable SDKs only), dated
+//                                        by Expo's changelog
 // A release is reported only once it is GRACE_DAYS old, so early fixes can land first.
 // Prints one line per check; with --json, prints the findings that are due as JSON.
 // It changes nothing. Plain Node, no dependencies, not tied to any git host.
@@ -31,7 +32,9 @@ export function latestNodeLts(index) {
   return { major: top, since: dates[0] };
 }
 
-/** Newest Expo SDK major on npm's `latest` tag and when its first release came out. */
+/** Newest Expo SDK major on npm's `latest` tag, and when that major was first published.
+ *  Expo publishes plain versions during its beta (under `next`), so that date is the
+ *  beta's start, not the stable release; expoReleaseDate() gives the real one. */
 export function latestExpo(doc) {
   const latest = doc["dist-tags"]?.latest;
   if (!latest) throw new Error("npm has no latest tag for expo");
@@ -40,8 +43,18 @@ export function latestExpo(doc) {
     .filter(([v]) => /^\d+\.\d+\.\d+$/.test(v) && major(v) === top)
     .map(([, t]) => t)
     .sort();
-  return { major: top, since: firsts[0] ?? null };
+  return { major: top, firstPublished: firsts[0] ?? null };
 }
+
+/** Stable release date from Expo's changelog page for an SDK (its `published:` line). */
+export function expoReleaseDate(markdown) {
+  const m = String(markdown).match(/^published:\s*(.+)$/m);
+  const t = m ? Date.parse(m[1].trim()) : NaN;
+  return Number.isNaN(t) ? null : new Date(t).toISOString();
+}
+
+/** If Expo's changelog cannot be read, count from the first publish plus a typical beta. */
+export const EXPO_BETA_DAYS = 28;
 
 /** A finding is due when we are behind and the newer release is at least graceDays old. */
 export function assess({ name, current, latest, since, now = Date.now(), graceDays = GRACE_DAYS }) {
@@ -94,7 +107,13 @@ export async function run(root = process.cwd(), opts = {}) {
   const expo = pkg.dependencies?.expo ?? pkg.devDependencies?.expo;
   if (expo) {
     const l = latestExpo(await getJson("https://registry.npmjs.org/expo"));
-    findings.push(assess({ name: "Expo SDK", current: major(expo), latest: l.major, since: l.since, graceDays }));
+    let since = null;
+    if (major(expo) < l.major) {
+      const res = await fetch(`https://expo.dev/changelog/sdk-${l.major}.md`).catch(() => null);
+      since = res?.ok ? expoReleaseDate(await res.text()) : null;
+      if (!since && l.firstPublished) since = new Date(Date.parse(l.firstPublished) + EXPO_BETA_DAYS * DAY_MS).toISOString();
+    }
+    findings.push(assess({ name: "Expo SDK", current: major(expo), latest: l.major, since, graceDays }));
   }
   return findings;
 }
