@@ -23,9 +23,11 @@ an existing DevilEars repo. The `repo-defaults` skill has the same steps.
 6. Workflows:
    - This template is **private**. Public repos cannot call its reusable
      workflows. Copy `.github/workflows/ci.yml`,
-     `.github/workflows/gitleaks.yml` and
-     `.github/workflows/no-attribution.yml` into the new repo, with
-     `.githooks/commit-msg` and `.githooks/pre-commit`. Run
+     `.github/workflows/gitleaks.yml`,
+     `.github/workflows/no-attribution.yml` and
+     `.github/workflows/stay-current.yml` into the new repo, with
+     `.githooks/commit-msg`, `.githooks/pre-commit` and
+     `scripts/check-current.mjs`. Run
      `git config core.hooksPath .githooks` once in every clone, and set the
      owner's `user.name` and `user.email` in any clone an agent commits from.
    - Private DevilEars repos may copy the same files, or call
