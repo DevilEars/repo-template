@@ -1,9 +1,10 @@
 # Removes AI attribution footers from the pull request description (some agents' GitHub
-# connections append one whatever the agent writes), then fails when a new commit
-# message, or the description, still carries AI attribution (see AGENTS.md). Only new
-# commits are checked, so existing history never blocks a build.
+# connections append one whatever the agent writes) and warns when it does. Fails when a
+# new commit message carries AI attribution, when a new commit's author or committer is an
+# AI tool, or when the description still carries attribution after the strip (see
+# AGENTS.md). Only new commits are checked, so existing history never blocks a build.
 # Self-contained: copy this file into other repos. Keep PATTERN in step with
-# .githooks/commit-msg.
+# .githooks/commit-msg and IDENT_PATTERN with .githooks/pre-commit.
 name: no-attribution
 on:
   push:
@@ -23,6 +24,7 @@ jobs:
       pull-requests: write # to remove attribution footers from descriptions
     env:
       PATTERN: co-authored-by:.*(claude|anthropic|copilot|chatgpt|openai|codex|gemini|cursor)|claude-session|claude\.ai/code|generated (with|by) \[?(claude|copilot|chatgpt|codex|gemini|cursor)
+      IDENT_PATTERN: claude|anthropic|copilot|chatgpt|openai|codex|gemini|cursor
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,9 +48,9 @@ jobs:
           PY
           if [ "$(cat "$RUNNER_TEMP/body.md")" != "$(cat "$RUNNER_TEMP/clean.md")" ]; then
             gh api -X PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR}" -F "body=@$RUNNER_TEMP/clean.md" --silent
-            echo "Removed AI attribution from the description of #${PR}."
+            echo "::warning::Removed an AI attribution footer from the description of #${PR}. It remains in the description's edit history on GitHub."
           fi
-      - name: Check commit messages and pull request description
+      - name: Check commit messages, authors and pull request description
         env:
           EVENT: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
@@ -71,6 +73,11 @@ jobs:
           for c in $(git rev-list "${range[@]}"); do
             if git log -1 --format=%B "$c" | grep -Eiq "$pattern"; then
               echo "::error::Commit $c has AI attribution in its message (see AGENTS.md)"
+              fail=1
+            fi
+            ident=$(git log -1 --format='%an <%ae> / %cn <%ce>' "$c")
+            if printf '%s' "$ident" | grep -Eiq "$IDENT_PATTERN"; then
+              echo "::error::Commit $c has an AI author or committer: $ident (see AGENTS.md)"
               fail=1
             fi
           done

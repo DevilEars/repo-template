@@ -25,8 +25,9 @@ an existing DevilEars repo. The `repo-defaults` skill has the same steps.
      workflows. Copy `.github/workflows/ci.yml`,
      `.github/workflows/gitleaks.yml` and
      `.github/workflows/no-attribution.yml` into the new repo, with
-     `.githooks/commit-msg`. Run `git config core.hooksPath .githooks` once in
-     every clone.
+     `.githooks/commit-msg` and `.githooks/pre-commit`. Run
+     `git config core.hooksPath .githooks` once in every clone, and set the
+     owner's `user.name` and `user.email` in any clone an agent commits from.
    - Private DevilEars repos may copy the same files, or call
      `DevilEars/repo-template/.github/workflows/npm-audit.yml@v1` and
      `node-ci.yml@v1` if Actions access on this template allows it.

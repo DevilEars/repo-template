@@ -1,0 +1,14 @@
+#!/bin/sh
+# Refuses a commit whose author or committer is an AI tool (Claude, Copilot and others).
+# Commits go under the owner's identity. Same identity pattern as the author check in
+# .github/workflows/no-attribution.yml.
+# Enable once per clone: git config core.hooksPath .githooks
+pattern='claude|anthropic|copilot|chatgpt|openai|codex|gemini|cursor'
+for who in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  ident=$(git var "$who") || exit 1
+  if printf '%s' "$ident" | grep -Eiq "$pattern"; then
+    echo "pre-commit: refusing commit, $who is '$ident'." >&2
+    echo "Set the owner's identity: git config user.name / git config user.email" >&2
+    exit 1
+  fi
+done
