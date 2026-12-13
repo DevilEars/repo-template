@@ -11,7 +11,7 @@
 
 # repo-template
 
-Private starter for DevilEars TypeScript apps. Use as a GitHub template, then rename the package and replace `src/`.
+Starter for TypeScript apps. Use as a GitHub template, then rename the package and replace `src/`.
 
 Hooks and checks block AI attribution and AI commit identities. CI runs typecheck, tests, audit, secret scan, and an attribution gate.
 
@@ -67,7 +67,7 @@ Every Monday morning `stay-current` compares `.nvmrc`, Java versions, and Expo a
 
 High or critical advisories fail the build. Do not use `npm audit fix --force`. Upgrade the offending package on its own branch.
 
-This repository is private, so public repos cannot call its reusable workflows. Copy the workflow files, hooks, and `scripts/check-current.mjs` into those repos. Private DevilEars repos may copy the same files or call the reusable workflows at tag `v1` if Actions access allows it.
+Copy the workflow files, hooks, and `scripts/check-current.mjs` into other repos, or call the reusable workflows at tag `v1` if Actions access allows it.
 
 Existing repos should receive the workflows and missing files in a PR, not be recreated from this template.
 
