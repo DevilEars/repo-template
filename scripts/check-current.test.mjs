@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assess, javaVersionsIn, latestExpo, latestNodeLts, major } from "./check-current.mjs";
+import { assess, expoReleaseDate, javaVersionsIn, latestExpo, latestNodeLts, major } from "./check-current.mjs";
 
 describe("check-current", () => {
   it("reads majors from version strings and ranges", () => {
@@ -19,12 +19,17 @@ describe("check-current", () => {
     expect(latestNodeLts(index)).toEqual({ major: 26, since: "2026-10-28" });
   });
 
-  it("takes Expo's latest tag and the date of that SDK's first release", () => {
+  it("takes Expo's latest tag and when that SDK was first published", () => {
     const doc = {
       "dist-tags": { latest: "58.1.3", next: "59.0.0-beta.1" },
       time: { "58.0.0": "2026-10-15T10:00:00Z", "58.1.3": "2026-12-01T00:00:00Z", "59.0.0-beta.1": "2026-12-09T00:00:00Z" },
     };
-    expect(latestExpo(doc)).toEqual({ major: 58, since: "2026-10-15T10:00:00Z" });
+    expect(latestExpo(doc)).toEqual({ major: 58, firstPublished: "2026-10-15T10:00:00Z" });
+  });
+
+  it("reads the stable release date from Expo's changelog page", () => {
+    expect(expoReleaseDate("---\ntitle: Expo SDK 57\npublished: June 30, 2026\n---\nToday...")).toBe(new Date("June 30, 2026").toISOString());
+    expect(expoReleaseDate("no front matter")).toBeNull();
   });
 
   it("waits out the grace period before a finding is due", () => {
